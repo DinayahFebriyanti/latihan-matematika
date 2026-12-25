@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffd9e6">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Latihan Matematika</title>
+<meta name="claude:search" content="Aplikasi latihan matematika berbahasa Indonesia untuk TK, SD, SMP, SMA, dan SMK, dengan pembahasan tiap soal dan try out TKA. Tampilannya pastel dengan maskot anak ayam.">
+<style>
+@import url(https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap);
+:root{color-scheme:light;--bg:#fff0f6;--card:#fff;--ink:#4a3268;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#2a1f3d;--card:#3b2d54;--ink:#fdeefa}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#2a1f3d;--card:#3b2d54;--ink:#fdeefa}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Fredoka,system-ui,sans-serif;text-align:center}
+main{max-width:420px;margin:auto;padding:16px}
+h1{margin:4px}#ayam{font-size:4rem}
+button,input{font:inherit;border:0;border-radius:18px;padding:12px;color:var(--ink);background:var(--card);box-shadow:0 4px 0 #c9a7e8}
+button{cursor:pointer}button:active{transform:translateY(3px);box-shadow:none}
+.baris{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.baris button{flex:1;padding:10px 0}
+.baris[hidden]{display:none}
+[aria-pressed=true],.utama{background:#ffd1e3;color:#4a3268}
+.kartu{background:var(--card);border-radius:28px;padding:20px 12px;margin:14px 0}
+#soal{font-size:1.8rem;font-weight:600;overflow-wrap:anywhere}
+form{display:flex;gap:8px;margin-top:14px}input{flex:1;min-width:0;text-align:center;background:var(--bg)}
+#pesan{white-space:pre-line;line-height:1.5;text-align:left}
+body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' font-size='30' font-family='sans-serif' opacity='.45'%3E%3Ctext x='15' y='40' fill='%23ff7eb6'%3E%2B%3C/text%3E%3Ctext x='100' y='30' fill='%237cc6fe'%3Eπ%3C/text%3E%3Ctext x='55' y='95' fill='%23b388ff'%3E√%3C/text%3E%3Ctext x='140' y='105' fill='%23ffb347'%3E÷%3C/text%3E%3Ctext x='20' y='155' fill='%234fcf9a'%3E×%3C/text%3E%3Ctext x='100' y='165' fill='%23ff8a80'%3E∑%3C/text%3E%3C/svg%3E")}
+#jenjang button:nth-child(5n+1),#ujian button:nth-child(4n+1){background:#ffd6e7}
+#jenjang button:nth-child(5n+2),#ujian button:nth-child(4n+2){background:#d4ecff}
+#jenjang button:nth-child(5n+3),#ujian button:nth-child(4n+3){background:#d9f7e6}
+#jenjang button:nth-child(5n+4),#ujian button:nth-child(4n){background:#fff1bf}
+#jenjang button:nth-child(5n){background:#e8dcff}
+#jenjang button,#ujian button{color:#4a3268}
+#jenjang button[aria-pressed=true],#kelas button[aria-pressed=true]{background:#c9a7ff;color:#2a1f3d;outline:3px solid #ff7eb6}
+.kartu{border:3px dashed #ffabd0}
+h1{color:#d6458a}footer{display:inline-block;background:var(--card);border-radius:18px;padding:6px 14px}
+:root:root:root{color-scheme:light;--bg:#fff0f5;--card:#fffafc;--ink:#7a3b5a}
+button,input{box-shadow:0 4px 0 #f4b6cc}
+#jenjang button:nth-child(n),#ujian button:nth-child(n),.utama,[aria-pressed=true]{background:#ffd9e6;color:#7a3b5a}
+#jenjang button[aria-pressed=true],#kelas button[aria-pressed=true]{background:#ffb3cd;color:#5c2340;outline:3px solid #f48fb1}
+h1{color:#c9527f}
+</style></head><body><main>
+<div id="ayam">🐣</div>
+<h1>Latihan Matematika</h1>
+<div class="baris" id="jenjang"><button>TK</button><button>SD</button><button>SMP</button><button>SMA</button><button>SMK</button></div>
+<div class="baris" id="kelas"></div>
+<div class="baris" id="ujian"><button id="to">📝 Try out</button><button id="tka">🏆 TKA</button><button id="utbk">🎯 UTBK PK</button><button id="pm">🧮 UTBK PM</button></div>
+<div class="kartu"><p id="info"></p><div id="soal"></div>
+<form id="f"><input id="j" inputmode="text" autocomplete="off" aria-label="Jawaban" placeholder="Jawabanmu" required><button class="utama">Cek</button></form></div>
+<div class="kartu" aria-live="polite"><div id="pesan">Ayo jawab, nanti pembahasannya muncul di sini 🌷</div></div>
+<p>⭐ Skor: <b id="skor">0</b></p>
+<footer>Dibuat oleh Dinayah Febriyanti 🩷</footer>
+</main>
+<script>
+const $=i=>document.getElementById(i),R=n=>1+Math.floor(Math.random()*n);
+let jenjang="SD",op="+",s,skor=0,uji,no,betul,catatan,timer;
+function buat(){
+let a=R(9),b=R(9),p=Math.random()<.5;const Q=(q,j,c)=>[q,j,c];
+if(jenjang==="TK")return Q("🍎".repeat(a%5+1)+" + "+"🍎".repeat(b%5+1),a%5+b%5+2,"Hitung semua apelnya satu per satu.");
+if(jenjang==="SMK"){const h=a*10000;
+if(kelas===10)return p?Q("Harga Rp"+h+" diskon 10%. Bayar?",h*.9,"Diskon = 10% × "+h+" = "+h/10+", bayar "+h*.9):Q("Arus "+a+" A, hambatan "+b+" Ω. Tegangan (V)?",a*b,"V = I × R = "+a+" × "+b+" = "+a*b);
+if(kelas===11)return p?Q("Modal Rp"+h*10+", bunga tunggal 5% per tahun. Bunga "+b+" tahun?",h/2*b,"Bunga = modal × 5% × "+b+" = "+h/2*b):Q("Skala 1:100, panjang gambar "+a+" cm. Panjang asli (m)?",a,a+" × 100 = "+a*100+" cm = "+a+" m");
+return p?Q("Beli Rp"+h+", untung 20%. Harga jual?",h*1.2,"Jual = "+h+" + 20% × "+h+" = "+h*1.2):Q("Produksi 3 hari: "+(a*10-b)+", "+a*10+", "+(a*10+b)+". Rata-rata?",a*10,"Jumlah "+a*30+" dibagi 3 = "+a*10)}
+switch(kelas){
+case 1:return p?Q(a+" + "+b,a+b,"Mulai dari "+a+", maju "+b+" langkah."):Q((a+b)+" − "+b,a,"Cek: "+a+" + "+b+" = "+(a+b));
+case 2:a=R(49)+10;b=R(39);return p?Q(a+" + "+b,a+b,"Jumlahkan puluhan, lalu satuan: "+(a+b)):Q((a%5+1)+" × "+b%10,(a%5+1)*(b%10),"Perkalian adalah penjumlahan berulang.");
+case 3:return p?Q(a+" × "+b,a*b,b+" dijumlahkan "+a+" kali = "+a*b):Q(a*b+" ÷ "+b,a,a+" × "+b+" = "+a*b);
+case 4:return p?Q("Keliling persegi panjang "+(a+b)+" cm × "+b+" cm?",2*(a+2*b),"K = 2 × (p + l) = "+2*(a+2*b)):Q("3/4 dari "+a*4,a*3,a*4+" ÷ 4 = "+a+", lalu × 3 = "+a*3);
+case 5:return p?Q("Volume balok "+a+" × "+b+" × 5 cm³?",a*b*5,"V = p × l × t = "+a*b*5):Q("Rata-rata "+(a+9)+", "+(a+10)+", "+(a+11),a+10,"Jumlah "+(3*a+30)+" dibagi 3 = "+(a+10));
+case 6:return p?Q("Luas lingkaran berjari-jari "+7*a+" cm (π = 22/7)?",154*a*a,"L = 22/7 × "+7*a+"² = "+154*a*a):Q(a*10+"% dari 200?",a*20,a*10+"/100 × 200 = "+a*20);
+case 7:return p?Q(a+" − "+(a+b)+" = ?",-b,"Pengurang lebih besar, hasilnya negatif: −"+b):Q(a+1+"x + "+b+" = "+((a+1)*b+b)+", x = ?",b,"Kurangi "+b+", lalu bagi "+(a+1)+": x = "+b);
+case 8:return p?Q("Sisi miring segitiga siku-siku "+3*a+" dan "+4*a+"?",5*a,"√("+9*a*a+" + "+16*a*a+") = "+5*a):Q("Gradien garis y = "+a+"x + "+b+"?",a,"Pada y = mx + c, gradien = m = "+a);
+case 9:return p?Q(a+"² + "+b+"²",a*a+b*b,a*a+" + "+b*b+" = "+(a*a+b*b)):Q("Akar terbesar x² − "+(2*a+b)+"x + "+a*(a+b)+" = 0",a+b,"Faktor: (x − "+a+")(x − "+(a+b)+") = 0");
+case 10:return p?Q("log basis 2 dari "+2**a,a,"2^"+a+" = "+2**a):Q(2*a+" × sin 30°",a,"sin 30° = ½, jadi "+2*a+" × ½ = "+a);
+case 11:return p?Q("f(x) = "+a+"x, g(x) = x + "+b+". f(g(2)) = ?",a*(2+b),"g(2) = "+(2+b)+", lalu f = "+a*(2+b)):Q("Suku ke-10 barisan "+a+", "+(a+b)+", "+(a+2*b)+", …",a+9*b,"U10 = a + 9b = "+(a+9*b));
+default:return p?Q("f(x) = "+a+"x². f′("+b+") = ?",2*a*b,"f′(x) = "+2*a+"x, jadi "+2*a*b):Q("Banyak cara memilih 2 dari "+(a+2)+" orang?",(a+2)*(a+1)/2,"C(n,2) = n(n−1)/2 = "+(a+2)*(a+1)/2)}}
+const Q=(q,j,c)=>[q,j,c],n=()=>R(8)+1;
+const SOAL={
+SD:[(a,b)=>Q("3/4 dari "+4*a,3*a,4*a+" ÷ 4 × 3 = "+3*a),(a,b)=>Q("KPK dari "+a+" dan "+a*2,a*2,a*2+" kelipatan "+a),(a,b)=>Q("Luas persegi panjang "+(a+b)+" × "+b+" cm²?",(a+b)*b,"L = p × l = "+(a+b)*b),(a,b)=>Q("Volume kubus rusuk "+a+" cm³?",a**3,a+"³ = "+a**3),(a,b)=>Q("Segitiga bersudut "+(40+a)+"° dan "+(60+b)+"°. Sudut ketiga?",80-a-b,"180 − "+(40+a)+" − "+(60+b)+" = "+(80-a-b)),(a,b)=>Q("Data: "+a+", "+b+", "+a+", "+(b+9)+", "+a+". Modusnya?",a,a+" paling sering muncul"),(a,b)=>Q("Jarak "+a*b*10+" km ditempuh "+a+" jam. Kecepatan (km/jam)?",b*10,a*b*10+" ÷ "+a+" = "+b*10),(a,b)=>Q(a*10+"% dari 300?",a*30,a*10+"/100 × 300 = "+a*30)],
+SMP:[(a,b)=>Q(a+"x − "+b+" = "+(a*7-b)+", x = ?",7,a+"x = "+a*7+", x = 7"),(a,b)=>Q("Sisi miring segitiga siku-siku "+3*a+" dan "+4*a+"?",5*a,"√("+9*a*a+" + "+16*a*a+") = "+5*a),(a,b)=>Q("Median "+(a+4)+", "+a+", "+(a+8)+", "+(a+2)+", "+(a+6),a+4,"Urutkan, ambil nilai tengah: "+(a+4)),(a,b)=>Q("Perbandingan A : B = 2 : 3, A = "+2*a+". B = ?",3*a,"Satu bagian "+a+", B = 3 × "+a),(a,b)=>Q("Gradien melalui (0, "+b+") dan (2, "+(b+2*a)+")?",a,"Δy/Δx = "+2*a+"/2 = "+a),(a,b)=>Q("Luas segitiga alas "+2*a+", tinggi "+b+"?",a*b,"½ × "+2*a+" × "+b+" = "+a*b),(a,b)=>Q("Suku ke-20 dari "+a+", "+(a+b)+", "+(a+2*b)+", …",a+19*b,"a + 19b = "+(a+19*b)),(a,b)=>Q("2^"+a+" × 2^"+b+" = 2^n. n = ?",a+b,"Pangkatnya dijumlahkan: "+(a+b))],
+SMA:[(a,b)=>Q("Jumlah 10 suku pertama "+a+", "+(a+b)+", "+(a+2*b)+", …",10*a+45*b,"S10 = 10/2 × (2a + 9b) = "+(10*a+45*b)),(a,b)=>Q("log basis 3 dari "+3**a,a,"3^"+a+" = "+3**a),(a,b)=>Q("x + y = "+(a+b)+", x − y = "+(a-b)+". Nilai xy?",a*b,"x = "+a+", y = "+b),(a,b)=>Q("f(x) = "+a+"x + "+b+". f(f(1)) = ?",a*(a+b)+b,"f(1) = "+(a+b)+", lalu f("+(a+b)+")"),(a,b)=>Q("Cara memilih ketua dan wakil dari "+(a+3)+" orang?",(a+3)*(a+2),(a+3)+" × "+(a+2)),(a,b)=>Q(4*a+" × cos 60° + "+b+" × tan 45°",2*a+b,"cos 60° = ½, tan 45° = 1"),(a,b)=>Q("Modal Rp"+a*100000+", bunga majemuk 10% per tahun. Nilai setelah 2 tahun?",a*121000,"Modal × 1,1 × 1,1"),(a,b)=>Q("Hasil kali akar x² − "+(a+b)+"x + "+a*b+" = 0",a*b,"c/a = "+a*b)],
+PK:[(a,b)=>Q("Pola "+a+", "+(a+b)+", "+(a+2*b+1)+", "+(a+3*b+3)+", …",a+4*b+6,"Selisih bertambah 1 tiap langkah"),(a,b)=>Q("Rata-rata "+a+" dan x adalah "+(a+b)+". x = ?",a+2*b,"x = 2 × "+(a+b)+" − "+a),(a,b)=>Q("3x = "+6*a+". Nilai x² + "+b+"?",4*a*a+b,"x = "+2*a),(a,b)=>Q("p = "+a+", q = 2p + "+b+". Nilai q − p?",a+b,"q − p = p + "+b),(a,b)=>Q("Persegi berkeliling "+4*(a+b)+". Luasnya?",(a+b)**2,"Sisi = "+(a+b))],
+PM:[(a,b)=>Q("Parkir Rp3000 jam pertama, lalu Rp2000 per jam. Biaya "+(a+1)+" jam?",3000+2000*a,"3000 + "+a+" × 2000"),(a,b)=>Q("Taksi: buka pintu Rp7000, Rp4000/km. Jarak "+a+" km?",7000+4000*a,"7000 + "+a+" × 4000"),(a,b)=>Q("Tabungan awal Rp"+b*10000+", tiap minggu Rp5000. Setelah "+a+" minggu?",b*10000+a*5000,"Awal + "+a+" × 5000"),(a,b)=>Q(a+" pekerja selesai 12 hari. Jika jadi "+2*a+" pekerja, berapa hari?",6,"Berbalik nilai: 12 ÷ 2"),(a,b)=>Q("Harga Rp"+a*50000+" diskon 20%, lalu bayar ongkir Rp"+b*1000+". Total?",a*40000+b*1000,"80% × harga + ongkir")]};
+SOAL.SMK=SOAL.SMA.slice(0,5).concat(SOAL.PM);
+const paket=(k,jml)=>{const t=SOAL[k],h=new Map();for(let i=0,c=0;h.size<jml&&c<999;c++){const s=t[i%t.length](n(),n());if(!h.has(s[0])){h.set(s[0],s);i++}else if(c%3===2)i++}return[...h.values()]};
+const RENTANG={SD:[1,6],SMP:[7,9],SMA:[10,12],SMK:[10,12]};
+let set,kelas=1;
+function tampil(){s=uji?set[no]:buat();$("soal").textContent=s[0];$("j").value="";$("info").textContent=uji?"Soal "+(no+1)+" dari "+set.length:""}
+function pilih(){
+uji=false;clearInterval(timer);
+for(const t of $("jenjang").children)t.setAttribute("aria-pressed",t.textContent===jenjang);
+const r=RENTANG[jenjang];$("kelas").textContent="";$("kelas").hidden=$("ujian").hidden=!r;
+if(r){for(let k=r[0];k<=r[1];k++){const t=document.createElement("button");t.textContent="Kelas "+k;t.setAttribute("aria-pressed",k===kelas);t.onclick=()=>{kelas=k;pilih()};$("kelas").append(t)}
+$("tka").textContent="🏆 TKA kelas "+r[1];$("utbk").hidden=$("pm").hidden=r[0]!==10}
+tampil()}
+function akhiri(){clearInterval(timer);$("ayam").textContent="🎓";$("pesan").textContent="Nilaimu "+Math.round(betul/set.length*100)+"\n\n"+catatan.join("\n\n");uji=false;tampil()}
+function mulai(soal,detik){set=soal;uji=true;no=betul=0;catatan=[];tampil();let sisa=detik;$("pesan").textContent="Pembahasan muncul setelah selesai. Semangat! 💪";
+clearInterval(timer);timer=setInterval(()=>{sisa--;$("info").textContent="Soal "+(no+1)+" dari "+set.length+", sisa "+Math.floor(sisa/60)+":"+String(sisa%60).padStart(2,"0");
+if(!sisa){set.slice(no).forEach(q=>catatan.push("⏰ "+q[0]+"\nJawaban: "+q[1]+"\n"+q[2]));akhiri()}},1000)}
+for(const t of $("jenjang").children)t.onclick=()=>{jenjang=t.textContent;kelas=RENTANG[jenjang]?.[0];pilih()};
+$("to").onclick=()=>mulai(Array.from({length:10},buat),1800);
+$("tka").onclick=()=>mulai(paket(jenjang,jenjang==="SD"||jenjang==="SMP"?30:25),4500);
+$("utbk").onclick=()=>mulai(paket("PK",20),1200);
+$("pm").onclick=()=>mulai(paket("PM",20),2550);
+$("f").onsubmit=e=>{e.preventDefault();
+const ok=Number($("j").value.replace(/\./g,"").replace("−","-"))===s[1];
+const teks=(ok?"✅ Benar!":"❌ Belum tepat")+"\n"+s[0]+"\nJawaban: "+s[1]+"\n"+s[2];
+$("ayam").textContent=uji?"🐥":ok?"🥳":"🤗";
+if(uji){catatan.push(teks);if(ok)betul++;if(++no<set.length)tampil();else akhiri()}
+else{if(ok)$("skor").textContent=skor+=10;$("pesan").textContent=teks;tampil()}};
+pilih();
+</script></body></html>
