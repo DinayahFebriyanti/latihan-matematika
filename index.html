@@ -38,13 +38,16 @@ button,input{box-shadow:0 4px 0 #f4b6cc}
 #jenjang button:nth-child(n),#ujian button:nth-child(n),.utama,[aria-pressed=true]{background:#ffd9e6;color:#7a3b5a}
 #jenjang button[aria-pressed=true],#kelas button[aria-pressed=true]{background:#ffb3cd;color:#5c2340;outline:3px solid #f48fb1}
 h1{color:#c9527f}
+.topik{background:var(--bg);border-left:8px solid #f48fb1;border-radius:18px;padding:4px 14px 14px;margin:14px 0;line-height:1.6}.topik h3{margin:10px 0;color:#c9527f}.contoh{background:var(--card);border-radius:12px;padding:10px;margin-bottom:12px}.topik a{display:block;text-align:center;background:#ffb3cd;color:#5c2340;border-radius:14px;padding:10px;text-decoration:none}
 </style></head><body><main>
 <div id="ayam">🐣</div>
 <h1>Latihan Matematika</h1>
-<div class="baris" id="jenjang"><button>TK</button><button>SD</button><button>SMP</button><button>SMA</button><button>SMK</button></div>
+<div class="baris" id="jenjang"><button>TK</button><button>SD</button><button>MI</button><button>SMP</button><button>MTs</button><button>SMA</button><button>MA</button><button>SMK</button></div>
 <div class="baris" id="kelas"></div>
+<div class="baris" id="semester"><button data-s="1" aria-pressed="true">Semester 1</button><button data-s="2">Semester 2</button></div>
+<div class="kartu" id="belajar"><details open><summary>📚 Materi belajar: pilih topik</summary><div class="baris" id="pilihan"></div><div id="hitung" style="text-align:left"></div><div id="isi" style="text-align:left"></div></details><p><button id="flash"></button> <button id="lanjut">Kartu berikutnya ➜</button></p></div>
 <div class="baris" id="ujian"><button id="to">📝 Try out</button><button id="tka">🏆 TKA</button><button id="utbk">🎯 UTBK PK</button><button id="pm">🧮 UTBK PM</button></div>
-<div class="kartu"><p id="info"></p><div id="soal"></div>
+<div class="kartu"><p id="info"></p><div id="soal"></div><div id="gambar"></div>
 <form id="f"><input id="j" inputmode="text" autocomplete="off" aria-label="Jawaban" placeholder="Jawabanmu" required><button class="utama">Cek</button></form></div>
 <div class="kartu" aria-live="polite"><div id="pesan">Ayo jawab, nanti pembahasannya muncul di sini 🌷</div></div>
 <p>⭐ Skor: <b id="skor">0</b></p>
@@ -83,20 +86,123 @@ PM:[(a,b)=>Q("Parkir Rp3000 jam pertama, lalu Rp2000 per jam. Biaya "+(a+1)+" ja
 SOAL.SMK=SOAL.SMA.slice(0,5).concat(SOAL.PM);
 const paket=(k,jml)=>{const t=SOAL[k],h=new Map();for(let i=0,c=0;h.size<jml&&c<999;c++){const s=t[i%t.length](n(),n());if(!h.has(s[0])){h.set(s[0],s);i++}else if(c%3===2)i++}return[...h.values()]};
 const RENTANG={SD:[1,6],SMP:[7,9],SMA:[10,12],SMK:[10,12]};
-let set,kelas=1;
-function tampil(){s=uji?set[no]:buat();$("soal").textContent=s[0];$("j").value="";$("info").textContent=uji?"Soal "+(no+1)+" dari "+set.length:""}
+let set,kelas=1,label="SD";
+// materi: per kelas, semester 1 ; semester 2 (judul=penjelasan dan contoh)
+const M=`Penjumlahan=Menggabungkan dua kelompok. Contoh: 3 + 4 = 7|Pengurangan=Mengambil sebagian. Contoh: 9 − 2 = 7;Bangun datar=Segitiga punya 3 sisi, persegi 4 sisi sama panjang|Mengukur panjang=Bandingkan benda dengan penggaris, satuannya cm
+Nilai tempat=45 = 4 puluhan + 5 satuan|Jumlah sampai 100=Jumlahkan satuan dulu, lalu puluhan;Perkalian=3 × 4 = 4 + 4 + 4 = 12|Pembagian=12 ÷ 3 = 4, kebalikan perkalian
+Kali dan bagi=6 × 7 = 42, maka 42 ÷ 7 = 6|Pecahan=1/4 artinya 1 dari 4 bagian sama besar;Keliling=Jumlah semua sisi. Persegi: K = 4 × s|Waktu dan berat=1 jam = 60 menit, 1 kg = 1000 g
+Faktor dan kelipatan=Faktor 6: 1, 2, 3, 6|Pecahan senilai=1/2 = 2/4 = 4/8;Luas=Persegi panjang: L = p × l|Data=Sajikan dengan tabel atau diagram batang
+Operasi pecahan=Samakan penyebut: 1/2 + 1/4 = 3/4|KPK dan FPB=KPK 4 dan 6 = 12, FPB = 2;Volume=Kubus V = s³, balok V = p × l × t|Rata-rata=Jumlah data ÷ banyak data
+Bilangan bulat=2 − 5 = −3|Perbandingan=2 : 3 sama dengan 4 : 6;Lingkaran=L = π × r², K = 2 × π × r|Statistika=Modus: paling sering. Median: nilai tengah
+Bilangan bulat=Negatif × negatif = positif|Aljabar=2x + 3x = 5x;Persamaan linear=2x + 3 = 11, maka x = 4|Segiempat=Luas jajargenjang = alas × tinggi
+Pythagoras=c² = a² + b²|Fungsi=f(x) = 2x + 1, f(3) = 7;Sistem persamaan=x + y = 5 dan x − y = 1, maka x = 3|Bangun ruang=Volume prisma = luas alas × tinggi
+Pangkat=a² × a³ = a⁵|Persamaan kuadrat=x² − 5x + 6 = (x − 2)(x − 3);Kesebangunan=Sisi bersesuaian sebanding|Tabung=V = π × r² × t
+Eksponen dan logaritma=2³ = 8, log basis 2 dari 8 = 3|Barisan=Un = a + (n − 1)b;Trigonometri=sin = depan ÷ miring, cos = samping ÷ miring|Peluang=P = kejadian ÷ seluruh kemungkinan
+Komposisi fungsi=(f∘g)(x) = f(g(x))|Matriks=Jumlahkan elemen yang seletak;Lingkaran analitik=x² + y² = r²|Statistika=Rata-rata gabungan = total nilai ÷ total data
+Turunan=f(x) = ax², maka f′(x) = 2ax|Integral=Kebalikan turunan: ∫2x dx = x² + C;Kombinasi=C(n,r) = n! ÷ (r!(n−r)!)|Geometri ruang=Diagonal ruang kubus = s√3`.split("\n");
+let sem=1,kartu=0,balik=false;
+function flash(){const c=daftar()[kartu];$("flash").textContent=balik?c[1]:"🃏 "+c[0]+" (ketuk untuk membalik)"}
+const L=`Penjumlahan artinya menambah banyaknya benda. Hitung kelompok pertama, lalu lanjutkan menghitung kelompok kedua.|Pengurangan artinya ada yang diambil atau pergi. Hitung mundur dari bilangan awal.;Bangun datar hanya punya panjang dan lebar. Cari contohnya di rumah: ubin, buku, atap.|Ujung benda harus tepat di angka 0 penggaris. Baca angka di ujung satunya.
+Letak angka menentukan nilainya. Pada 45, angka 4 bernilai 40.|Susun bilangan ke bawah. Jika satuan mencapai 10, simpan 1 puluhan.;Perkalian adalah penjumlahan berulang. Urutan boleh ditukar: 3 × 4 = 4 × 3.|Pembagian membagi sama rata. Periksa hasilnya dengan perkalian.
+Hafalkan hubungan kali dan bagi. Satu fakta kali memberi dua fakta bagi.|Angka bawah (penyebut) menyatakan banyak bagian, angka atas (pembilang) bagian yang diambil.;Keliling adalah panjang garis tepi bangun. Satuannya cm atau m.|Ubah ke satuan yang sama sebelum menjumlahkan.
+Faktor membagi habis suatu bilangan. Kelipatan adalah hasil kali bilangan itu.|Kalikan atau bagi pembilang dan penyebut dengan bilangan yang sama.;Luas adalah banyak persegi satuan yang menutup bangun. Satuannya cm² atau m².|Kumpulkan data, catat, lalu sajikan. Diagram batang memudahkan perbandingan.
+Cari penyebut yang sama, baru jumlahkan pembilangnya. Sederhanakan hasilnya.|KPK untuk kejadian yang berulang bersamaan, FPB untuk membagi ke kelompok terbanyak.;Volume adalah isi bangun ruang. 1 dm³ sama dengan 1 liter.|Jumlahkan semua data, lalu bagi dengan banyaknya data.
+Di garis bilangan, ke kanan makin besar dan ke kiri makin kecil.|Perbandingan membandingkan dua besaran sejenis. Cari nilai satu bagian dulu.;Jari-jari adalah setengah diameter. Gunakan π = 22/7 bila jari-jari kelipatan 7.|Urutkan data sebelum mencari median.
+Tanda sama pada kali atau bagi menghasilkan positif, tanda beda menghasilkan negatif.|Hanya suku sejenis yang boleh dijumlahkan.;Jaga kedua ruas seimbang: operasi di kiri juga dilakukan di kanan.|Kenali sifat sisi dan sudut tiap segiempat sebelum memilih rumus.
+Berlaku hanya pada segitiga siku-siku. c adalah sisi terpanjang.|Fungsi memasangkan tiap masukan dengan tepat satu keluaran.;Selesaikan dengan eliminasi atau substitusi, lalu uji ke kedua persamaan.|Prisma dan tabung: luas alas × tinggi. Limas dan kerucut: sepertiganya.
+Pangkat adalah perkalian berulang. Saat basis sama dikali, pangkat dijumlah.|Faktorkan, lalu buat tiap faktor sama dengan nol.;Sudut bersesuaian sama besar dan sisinya sebanding.|Luas permukaan tabung = 2πr(r + t).
+Logaritma menanyakan pangkat: basis dipangkatkan berapa agar menjadi bilangan itu.|Barisan aritmetika punya selisih tetap b. Jumlah n suku: n/2 × (2a + (n − 1)b).;Ingat sudut istimewa: sin 30° = ½, cos 60° = ½, tan 45° = 1.|Nilai peluang selalu antara 0 dan 1.
+Kerjakan fungsi bagian dalam terlebih dahulu.|Perkalian matriks: baris dikali kolom, lalu dijumlahkan.;Pusat (0,0) dan jari-jari r. Titik pada lingkaran memenuhi persamaannya.|Beri bobot sesuai banyak data tiap kelompok.
+Turunan menyatakan laju perubahan atau kemiringan garis singgung.|Jangan lupa konstanta C pada integral tak tentu.;Permutasi memperhatikan urutan, kombinasi tidak.|Gambar kubusnya, cari segitiga siku-siku, lalu pakai Pythagoras.`.split("\n");
+const EX=`Soal: 5 + 3. Angkat 5 jari, tambah 3 jari, hitung semua = 8|Soal: 8 − 3. Ambil 3 dari 8 kelereng, sisa 5;Sebutkan bentuk jendela: persegi panjang, sisinya 4|Pensil dari angka 0 sampai 12 berarti panjangnya 12 cm
+Soal: 67. Puluhan 6 = 60, satuan 7. Jadi 60 + 7|27 + 15: 7 + 5 = 12, tulis 2 simpan 1. Lalu 2 + 1 + 1 = 4. Hasil 42;4 × 5 = 5 + 5 + 5 + 5 = 20|15 kue untuk 3 anak: 15 ÷ 3 = 5 kue
+8 × 6 = 48, maka 48 ÷ 8 = 6|Pizza 8 potong, dimakan 3: bagiannya 3/8;Persegi sisi 7 cm: K = 4 × 7 = 28 cm|2 jam = 2 × 60 = 120 menit
+Faktor 12: 1, 2, 3, 4, 6, 12|3/5 = (3 × 2)/(5 × 2) = 6/10;p = 8, l = 5: L = 8 × 5 = 40 cm²|Buku: Ani 3, Budi 5. Gambar batang setinggi 3 dan 5
+2/3 + 1/6 = 4/6 + 1/6 = 5/6|KPK 6 dan 8: kelipatan sama terkecil = 24;Kubus s = 4: V = 4 × 4 × 4 = 64|Data 6, 8, 10: jumlah 24, rata-rata 24 ÷ 3 = 8
+−4 + 7: mulai di −4, maju 7, sampai 3|Kelereng 2 : 3, total 20. Satu bagian 4, jadi 8 dan 12;r = 7: L = 22/7 × 7 × 7 = 154|Data 3, 5, 5, 7, 9: modus 5, median 5
+(−3) × (−4) = 12, sedangkan (−3) × 4 = −12|5a + 2b − 2a = 3a + 2b;3x − 4 = 11 → 3x = 15 → x = 5|Jajargenjang alas 10, tinggi 6: L = 60
+Sisi 6 dan 8: c² = 36 + 64 = 100, c = 10|f(x) = 3x − 2, f(4) = 12 − 2 = 10;x + y = 9, x − y = 3. Dijumlah: 2x = 12, x = 6, y = 3|Prisma alas 20, tinggi 5: V = 100
+2³ × 2⁴ = 2⁷ = 128|x² − 7x + 12 = 0 → (x − 3)(x − 4) = 0 → x = 3 atau 4;Foto 3 × 4 diperbesar jadi lebar 9, tingginya 12|r = 7, t = 10: V = 22/7 × 49 × 10 = 1540
+3⁴ = 81, maka log basis 3 dari 81 = 4|3, 7, 11: b = 4, U8 = 3 + 7 × 4 = 31;Depan 3, miring 5: sin = 3/5|Dadu, peluang genap = 3/6 = 1/2
+f(x) = 2x, g(x) = x + 1: f(g(3)) = f(4) = 8|[1 2] + [3 4] = [4 6];x² + y² = 25: titik (3, 4) ada di lingkaran|10 siswa rata 70, 30 siswa rata 80: (700 + 2400) ÷ 40 = 77,5
+f(x) = 3x², f′(x) = 6x, f′(2) = 12|∫6x dx = 3x² + C;C(5,3) = 5! ÷ (3! × 2!) = 10|Kubus s = 6: diagonal ruang 6√3`.split("\n");
+const TK=[["Mengenal angka","Angka dipakai untuk menghitung benda. Tunjuk satu benda, sebut satu angka.","🍎🍎🍎 ada 3 apel"],["Mengenal bentuk","Lingkaran bulat, segitiga punya 3 sisi, persegi punya 4 sisi sama.","⚪ lingkaran, 🔺 segitiga, 🟪 persegi"]];
+
+`Membandingkan bilangan~Lebih banyak atau lebih sedikit~Pasangkan benda satu-satu. Kelompok yang masih bersisa lebih banyak.~7 dan 4: 7 lebih besar^Pola~Susunan yang berulang~Cari bagian yang berulang, lalu lanjutkan.~🔴🔵🔴🔵, berikutnya 🔴
+Uang~Menjumlahkan nilai rupiah~Jumlahkan nilai tiap uang, lalu hitung kembaliannya.~Bayar 5000 untuk harga 3500, kembali 1500^Waktu~Membaca jam~Jarum pendek menunjuk jam, jarum panjang menunjuk menit.~Pendek di 3, panjang di 12: pukul 03.00
+Pembulatan~Ke puluhan terdekat~Satuan 5 ke atas naik, di bawah 5 turun.~47 menjadi 50, 43 menjadi 40^Sudut~Lancip, siku-siku, tumpul~Siku-siku 90°, lancip lebih kecil, tumpul lebih besar.~120° adalah sudut tumpul
+Bilangan prima~Faktornya hanya dua~Bilangan prima hanya habis dibagi 1 dan dirinya.~2, 3, 5, 7, 11^Desimal~Persepuluhan~Angka pertama setelah koma menyatakan persepuluhan.~3/10 = 0,3
+Kecepatan~Jarak dibagi waktu~Kecepatan menunjukkan jarak yang ditempuh tiap satu satuan waktu.~120 km dalam 2 jam = 60 km/jam^Skala~Gambar dibanding asli~Skala membandingkan jarak di peta dengan jarak sebenarnya.~Skala 1:100000, 3 cm = 3 km
+Persen~Per seratus~Ubah persen menjadi pecahan berpenyebut 100.~25% dari 80 = 20^Koordinat~Letak titik (x, y)~x dibaca ke samping, y ke atas atau bawah.~(3, 2): kanan 3, naik 2
+Himpunan~Kumpulan yang jelas anggotanya~Irisan berisi anggota yang sama, gabungan berisi semua anggota.~{1,2} irisan {2,3} = {2}^Aritmetika sosial~Untung dan rugi~Untung bila harga jual lebih besar dari harga beli.~Beli 4000, jual 5000, untung 25%
+Gradien~Kemiringan garis~Gradien adalah perubahan y dibagi perubahan x.~(1,2) ke (3,8): 6 ÷ 2 = 3^Peluang dasar~Kemungkinan kejadian~Bagi banyak kejadian yang diinginkan dengan semua kemungkinan.~Koin, peluang angka = 1/2
+Bentuk akar~Kebalikan kuadrat~Keluarkan faktor kuadrat dari dalam akar.~√50 = √25 × √2 = 5√2^Transformasi~Geser, cermin, putar, perbesar~Translasi menambahkan pergeseran pada koordinat.~(2,3) digeser (1,−1) menjadi (3,2)
+SPLTV~Tiga variabel~Hilangkan satu variabel sampai tersisa dua persamaan.~x+y+z=6, x=1, y=2, maka z=3^Fungsi kuadrat~Grafik parabola~Sumbu simetri berada di x = −b/2a.~y = x² − 4x: sumbu x = 2
+Deret geometri~Rasio tetap~Tiap suku dikalikan rasio yang sama.~2, 6, 18, rasio 3, suku ke-4 = 54^Vektor~Punya besar dan arah~Panjang vektor dicari dengan Pythagoras.~(3, 4): panjang 5
+Limit~Nilai yang didekati~Coba substitusi. Jika 0/0, faktorkan dulu.~limit (x²−4)/(x−2) saat x ke 2 = 4^Distribusi peluang~Peluang tiap nilai~Jumlah seluruh peluang harus 1.~Dua koin, peluang dua angka = 1/4`.split("\n").forEach((baris,i)=>{const g=[M,L,EX].map(a=>a[i].split(";"));
+baris.split("^").forEach((t,s)=>{const[j,inti,jelas,c]=t.split("~");g[0][s]+="|"+j+"="+inti;g[1][s]+="|"+jelas;g[2][s]+="|"+c});
+[M,L,EX].forEach((a,n)=>a[i]=g[n].join(";"))});
+let topik=0;
+function daftar(){if(jenjang==="TK")return TK.map(t=>[t[0],t[2]]);return M[kelas-1].split(";")[sem-1].split("|").map(x=>[x.slice(0,x.indexOf("=")),x.slice(x.indexOf("=")+1)])}
+function isiMateri(){const d=daftar(),c=d[topik],tk=jenjang==="TK";
+const jelas=tk?TK[topik][1]:L[kelas-1].split(";")[sem-1].split("|")[topik];
+const contoh=tk?c[1]:EX[kelas-1].split(";")[sem-1].split("|")[topik];
+$("pilihan").textContent="";d.forEach((x,i)=>{const b=document.createElement("button");b.textContent=x[0];b.setAttribute("aria-pressed",i===topik);b.onclick=()=>{topik=i;isiMateri()};$("pilihan").append(b)});
+$("isi").innerHTML='<section class="topik"><h3>'+c[0]+'</h3><b>📖 Penjelasan</b><p>'+jelas+(tk?'':'<br>Intinya: '+c[1])+'</p><b>✏️ Contoh</b><div class="contoh">'+contoh+'</div><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent("materi matematika "+c[0]+" "+label+(tk?"":" kelas "+kelas))+'">▶️ Cari video materi ini</a></section>'}
+const H=`Tambah: 6 + 7 → 6 + 4 = 10, 10 + 3 = 13^Kurang: 15 − 8 → 15 − 5 = 10, 10 − 3 = 7^Urutan: 9, 3, 6 → 3, 6, 9
+Tambah bersusun: 48 + 36 = 84 (8 + 6 = 14, simpan 1)^Kurang bersusun: 72 − 45 = 27 (pinjam 1 puluhan)^Kali: 4 × 6 = 24
+Kali bersusun: 23 × 4 = 80 + 12 = 92^Bagi: 84 ÷ 4 = 80÷4 + 4÷4 = 21^Campuran: 5 + 3 × 4 = 17 (kali dulu)
+Kali: 125 × 12 = 1250 + 250 = 1500^Pecahan senyebut: 2/7 + 3/7 = 5/7^Luas segitiga: ½ × 10 × 6 = 30
+Pecahan: 3/4 − 1/3 = 9/12 − 4/12 = 5/12^Desimal: 2,5 + 1,75 = 4,25^Volume balok: 5 × 4 × 3 = 60
+Kali pecahan: 2/3 × 3/5 = 2/5^Bagi pecahan: 1/2 ÷ 1/4 = 1/2 × 4 = 2^Keliling lingkaran r = 7: 2 × 22/7 × 7 = 44
+Bulat: −8 + 3 × (−2) = −14^Aljabar: 3(x + 2) = 3x + 6^Persamaan: 4x − 5 = 15 → x = 5
+Pythagoras: √(5² + 12²) = 13^Gradien: (9 − 3) ÷ (4 − 1) = 2^SPLDV: 2x + y = 7, x = 2 → y = 3
+Pangkat: 5³ ÷ 5 = 5² = 25^Akar: x² = 49 → x = 7 atau −7^Volume kerucut r = 7, t = 6: ⅓ × 22/7 × 49 × 6 = 308
+Logaritma: log 100 + log 1000 = 2 + 3 = 5^Barisan: U10 dari 2, 5, 8 = 2 + 9 × 3 = 29^Trigonometri: 12 × sin 30° = 6
+Komposisi: f(x) = x + 3, g(x) = 2x, f(g(4)) = 11^Deret: 1 + 2 + … + 20 = 20 × 21 ÷ 2 = 210^Determinan [2 1; 3 4] = 8 − 3 = 5
+Turunan: f(x) = x³ → f′(x) = 3x²^Integral: ∫3x² dx = x³ + C^Peluang: 2 bola merah dari 5 bola = 2/5`.split("\n");
+function isiHitung(){$("hitung").innerHTML=jenjang==="TK"?"":'<section class="topik"><h3>🧮 Cara menghitung</h3>'+H[kelas-1].split("^").map(x=>'<div class="contoh">'+x+'</div>').join("")+'</section>'}
+function materi(){isiHitung();kartu=0;topik=0;balik=false;isiMateri();flash()}
+const G=b=>'<svg viewBox="0 0 120 90" width="160" fill="#ffd9e6" stroke="#c9527f" stroke-width="2">'+b+'</svg>';
+const PERSEGI=G('<path d="M30 15h60v60H30z"/>'),PANJANG=G('<path d="M15 20h90v50H15z"/>'),SEGITIGA=G('<path d="M20 75h80L20 15z"/>'),BULAT=G('<circle cx="60" cy="45" r="35"/><path d="M60 45h35"/>'),
+BALOK=G('<path d="M15 30h70v50H15zM15 30l20-18h70L85 30M105 12v50L85 80"/>'),TABUNG=G('<path d="M30 20v50c0 16 60 16 60 0V20"/><ellipse cx="60" cy="20" rx="30" ry="10"/>');
+const langkah=(tahu,tanya,cara)=>"Diketahui: "+tahu+"\nDitanya: "+tanya+"\nCara: "+cara;
+function cerita(){const a=R(8)+1,b=R(8)+1,pick=l=>l[R(l.length)-1]();
+const c=(q,j,t,y,w,g)=>[q,j,langkah(t,y,w)+"\nJadi jawabannya "+j+".",g];
+if(kelas<4)return pick([
+()=>c("Ani punya "+a+" permen, diberi ibu "+b+" lagi. Berapa permen Ani?",a+b,"awal "+a+", tambahan "+b,"jumlah permen","ditambah: "+a+" + "+b),
+()=>c("Ada "+(a+b)+" burung, "+b+" terbang. Berapa yang tersisa?",a,"semula "+(a+b)+", pergi "+b,"sisa burung","dikurangi: "+(a+b)+" − "+b),
+()=>c("Ada "+a+" piring, tiap piring berisi "+b+" kue. Berapa kue semuanya?",a*b,a+" piring, isi "+b,"total kue","dikali: "+a+" × "+b)]);
+if(kelas<7)return pick([
+()=>c("Taman persegi bersisi "+a+" m. Berapa luasnya (m²)?",a*a,"s = "+a,"luas","L = s × s = "+a+" × "+a,PERSEGI),
+()=>c("Lapangan panjang "+(a+9)+" m dan lebar "+b+" m. Berapa kelilingnya (m)?",2*(a+9+b),"p = "+(a+9)+", l = "+b,"keliling","K = 2 × (p + l) = 2 × "+(a+9+b),PANJANG),
+()=>c("Bak berbentuk balok "+a+" × "+b+" × 5 dm. Berapa liter isinya?",a*b*5,"p = "+a+", l = "+b+", t = 5","volume","V = p × l × t, dan 1 dm³ = 1 liter",BALOK)]);
+if(kelas<10)return pick([
+()=>c("Tangga bersandar. Jarak kaki tangga ke tembok "+3*a+" m, tinggi tembok yang dicapai "+4*a+" m. Panjang tangga?",5*a,"sisi "+3*a+" dan "+4*a,"sisi miring","c = √("+9*a*a+" + "+16*a*a+")",SEGITIGA),
+()=>c("Kolam lingkaran berjari-jari "+7*a+" m (π = 22/7). Berapa kelilingnya?",44*a,"r = "+7*a,"keliling","K = 2 × 22/7 × "+7*a,BULAT),
+()=>c("Drum tabung berjari-jari 7 dm, tinggi "+a+" dm (π = 22/7). Volumenya (dm³)?",154*a,"r = 7, t = "+a,"volume","V = 22/7 × 7² × "+a,TABUNG)]);
+return pick([
+()=>c("Gedung memiliki "+a+" baris kursi pertama 10 kursi, tiap baris berikutnya bertambah "+b+". Kursi di baris ke-10?",10+9*b,"a = 10, b = "+b,"U10","Un = a + (n − 1)b = 10 + 9 × "+b),
+()=>c("Kotak tanpa tutup beralas persegi sisi "+a+" dm, tinggi "+b+" dm. Luas bahannya (dm²)?",a*a+4*a*b,"s = "+a+", t = "+b,"luas permukaan","alas + 4 sisi = "+a*a+" + "+4*a*b,BALOK),
+()=>c("Tangga "+2*a+" m membentuk sudut 30° dengan lantai. Tinggi ujung tangga (m)?",a,"miring "+2*a+", sudut 30°","tinggi","tinggi = "+2*a+" × sin 30° = "+2*a+" × ½",SEGITIGA)])}
+const asli=buat;buat=()=>jenjang==="TK"||Math.random()<.4?asli():cerita();
+for(const t of $("semester").children)t.onclick=()=>{sem=+t.dataset.s;for(const u of $("semester").children)u.setAttribute("aria-pressed",u===t);pilih()};
+$("flash").onclick=()=>{balik=!balik;flash()};
+$("lanjut").onclick=()=>{kartu=(kartu+1)%daftar().length;balik=false;flash()};
+
+function tampil(){s=uji?set[no]:buat();$("soal").textContent=s[0];$("gambar").innerHTML=s[3]||"";$("j").value="";$("info").textContent=uji?"Soal "+(no+1)+" dari "+set.length:""}
 function pilih(){
 uji=false;clearInterval(timer);
-for(const t of $("jenjang").children)t.setAttribute("aria-pressed",t.textContent===jenjang);
+for(const t of $("jenjang").children)t.setAttribute("aria-pressed",t.textContent===label);
 const r=RENTANG[jenjang];$("kelas").textContent="";$("kelas").hidden=$("ujian").hidden=!r;
 if(r){for(let k=r[0];k<=r[1];k++){const t=document.createElement("button");t.textContent="Kelas "+k;t.setAttribute("aria-pressed",k===kelas);t.onclick=()=>{kelas=k;pilih()};$("kelas").append(t)}
 $("tka").textContent="🏆 TKA kelas "+r[1];$("utbk").hidden=$("pm").hidden=r[0]!==10}
-tampil()}
+$("semester").hidden=!r;materi();tampil()}
 function akhiri(){clearInterval(timer);$("ayam").textContent="🎓";$("pesan").textContent="Nilaimu "+Math.round(betul/set.length*100)+"\n\n"+catatan.join("\n\n");uji=false;tampil()}
 function mulai(soal,detik){set=soal;uji=true;no=betul=0;catatan=[];tampil();let sisa=detik;$("pesan").textContent="Pembahasan muncul setelah selesai. Semangat! 💪";
 clearInterval(timer);timer=setInterval(()=>{sisa--;$("info").textContent="Soal "+(no+1)+" dari "+set.length+", sisa "+Math.floor(sisa/60)+":"+String(sisa%60).padStart(2,"0");
 if(!sisa){set.slice(no).forEach(q=>catatan.push("⏰ "+q[0]+"\nJawaban: "+q[1]+"\n"+q[2]));akhiri()}},1000)}
-for(const t of $("jenjang").children)t.onclick=()=>{jenjang=t.textContent;kelas=RENTANG[jenjang]?.[0];pilih()};
+for(const t of $("jenjang").children)t.onclick=()=>{label=t.textContent;jenjang={MI:"SD",MTs:"SMP",MA:"SMA"}[label]||label;kelas=RENTANG[jenjang]?.[0];pilih()};
 $("to").onclick=()=>mulai(Array.from({length:10},buat),1800);
 $("tka").onclick=()=>mulai(paket(jenjang,jenjang==="SD"||jenjang==="SMP"?30:25),4500);
 $("utbk").onclick=()=>mulai(paket("PK",20),1200);
